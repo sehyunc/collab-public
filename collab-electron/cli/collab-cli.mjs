@@ -222,6 +222,13 @@ async function cmdTileFocus(args) {
   console.log(`focused ${args.join(" ")}`);
 }
 
+async function cmdTileActivate(args) {
+  if (args.length === 0) die("tile activate requires a tile id");
+  const tileId = args[0];
+  await rpcCall("canvas.tileActivate", { tileId });
+  console.log(`activated ${tileId}`);
+}
+
 async function cmdTerminalWrite(args) {
   if (args.length < 2) die("terminal write requires <id> <input>");
   const tileId = args[0];
@@ -378,6 +385,7 @@ COMMANDS
   tile move <id> --pos x,y           Move a tile
   tile resize <id> --size w,h        Resize a tile
   tile focus <id> [<id>...]          Bring tiles into view
+  tile activate <id>                 Focus tile for interaction
   terminal write <id> <input>        Send input to a terminal tile
   terminal read <id> [--lines N]     Read output from a terminal tile
   browser navigate <id> <url>        Navigate browser tile to URL
@@ -443,7 +451,7 @@ try {
       break;
     case "tile": {
       if (argv.length < 2) {
-        die("tile requires a subcommand (list, create, rm, move, resize, focus)");
+        die("tile requires a subcommand (list, create, rm, move, resize, focus, activate)");
       }
       const sub = argv[1];
       const rest = argv.slice(2);
@@ -454,6 +462,7 @@ try {
         case "move":   await cmdTileMove(rest); break;
         case "resize": await cmdTileResize(rest); break;
         case "focus":  await cmdTileFocus(rest); break;
+        case "activate": await cmdTileActivate(rest); break;
         default: die(`unknown tile subcommand: ${sub}`);
       }
       break;

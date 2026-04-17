@@ -158,6 +158,18 @@ export function registerCanvasRpc(win: BrowserWindow): void {
   );
 
   registerMethod(
+    "canvas.tileActivate",
+    (params) => sendToShell("canvas.tileActivate", params),
+    {
+      description:
+        "Bring a tile into view and activate it for interaction",
+      params: {
+        tileId: "ID of the tile to activate",
+      },
+    },
+  );
+
+  registerMethod(
     "canvas.viewportGet",
     (params) => sendToShell("canvas.viewportGet", params),
     {

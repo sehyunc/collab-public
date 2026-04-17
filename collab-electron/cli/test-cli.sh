@@ -176,6 +176,23 @@ else
 fi
 echo ""
 
+# ---- tile activate --------------------------------------------------------
+
+echo "--- tile activate ---"
+if [[ -n "$tile_id" ]]; then
+  activate_out=$(cli tile activate "$tile_id" 2>/dev/null) \
+    && activate_ok=true || activate_ok=false
+  if $activate_ok; then
+    ok "tile activate succeeds"
+    assert_contains "tile activate confirms" "activated $tile_id" "$activate_out"
+  else
+    fail "tile activate" "command failed"
+  fi
+else
+  skipped "tile activate" "no tile_id"
+fi
+echo ""
+
 # ---- tile rm --------------------------------------------------------------
 
 echo "--- tile rm ---"

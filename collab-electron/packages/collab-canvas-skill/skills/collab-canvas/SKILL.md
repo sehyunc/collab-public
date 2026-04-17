@@ -103,6 +103,20 @@ collab-canvas tile focus tile-abc123
 collab-canvas tile focus tile-abc123 tile-def456
 ```
 
+### collab-canvas tile activate
+
+Bring a single tile into view and activate it for interaction. For terminal tiles, this is the command that should make the tile ready to receive keyboard input.
+
+```bash
+collab-canvas tile activate <id>
+```
+
+**Example:**
+```bash
+# Activate a terminal tile so it can accept typing
+collab-canvas tile activate tile-abc123
+```
+
 ### collab-canvas terminal write
 
 Send input to a terminal tile. The tile must be of type `term` with an active PTY session.

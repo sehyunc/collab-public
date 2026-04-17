@@ -33,7 +33,7 @@ export function findAutoPlacement(existingTiles, width, height) {
  *
  * Methods: tileList, tileCreate, tileRemove, tileMove, tileResize,
  *          viewportGet, viewportSet, terminalWrite, terminalRead,
- *          tileFocus, browserNavigate, browserScreenshot,
+ *          tileFocus, tileActivate, browserNavigate, browserScreenshot,
  *          browserSnapshot, browserClick, browserType,
  *          browserScroll, browserEvaluate, browserWait,
  *          browserInfo.
@@ -377,6 +377,17 @@ export function createCanvasRpc({
 						focusTiles.push(t);
 					}
 					edgeIndicators.panToTiles(focusTiles);
+					result = {};
+					break;
+				}
+				case "tileActivate": {
+					const tile = requireTile(requestId, params.tileId);
+					if (!tile) return;
+					edgeIndicators.panToTile(
+						tile,
+						{ targetZoom: 1 },
+					);
+					tileManager.focusCanvasTile(tile.id);
 					result = {};
 					break;
 				}
