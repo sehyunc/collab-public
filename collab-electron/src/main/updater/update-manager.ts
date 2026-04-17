@@ -1,6 +1,8 @@
 import electronUpdater from "electron-updater";
 const { autoUpdater } = electronUpdater;
 import { app, BrowserWindow, ipcMain, powerMonitor } from "electron";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { trackEvent } from "../analytics";
 
 export type UpdateStatus =
@@ -36,6 +38,19 @@ export function isNewer(offered: string, current: string): boolean {
 const ERROR_RESET_DELAY_MS = 30_000;
 const CHECK_INTERVAL_MS = 60 * 60 * 1000;
 const INITIAL_CHECK_DELAY_MS = 5_000;
+const PERSONAL_BUILD_MARKER = "personal-build.json";
+
+function updatesDisabledForPersonalBuild(): boolean {
+  if (process.env["COLLAB_DISABLE_UPDATER"] === "1") {
+    return true;
+  }
+
+  try {
+    return existsSync(join(process.resourcesPath, PERSONAL_BUILD_MARKER));
+  } catch {
+    return false;
+  }
+}
 
 function isMissingReleaseMetadataError(message: string): boolean {
   if (process.platform !== "linux") {
@@ -64,6 +79,13 @@ class UpdateManager {
   init(opts?: { onBeforeQuit?: () => Promise<void> }): void {
     if (this.initialized) return;
     this.onBeforeQuit = opts?.onBeforeQuit ?? null;
+
+    if (updatesDisabledForPersonalBuild()) {
+      console.log("[updater] Disabled for personal build");
+      this.setState({ status: "idle", error: undefined });
+      this.initialized = true;
+      return;
+    }
 
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = true;
@@ -166,6 +188,7 @@ class UpdateManager {
   }
 
   async checkForUpdates(): Promise<void> {
+    if (updatesDisabledForPersonalBuild()) return;
     const s = this.state.status;
     if (s === "checking" || s === "downloading") return;
     if (s === "available" || s === "ready") return;
@@ -184,6 +207,7 @@ class UpdateManager {
   }
 
   async downloadAvailableUpdate(): Promise<void> {
+    if (updatesDisabledForPersonalBuild()) return;
     if (this.state.status !== "available") return;
 
     try {
@@ -194,6 +218,7 @@ class UpdateManager {
   }
 
   async install(): Promise<void> {
+    if (updatesDisabledForPersonalBuild()) return;
     if (this.state.status !== "ready") return;
 
     this.setState({ status: "installing", version: this.state.version });

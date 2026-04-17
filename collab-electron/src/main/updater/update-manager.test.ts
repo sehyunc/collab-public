@@ -34,12 +34,14 @@ mock.module("../analytics", () => ({
 const listeners = new Map<string, Function>();
 let autoDownloadValue = true;
 let forceDevUpdateConfigValue = false;
+let checkForUpdatesCalls = 0;
 
 const mockAutoUpdater = {
   on: (event: string, cb: Function) => {
     listeners.set(event, cb);
   },
   checkForUpdates: () => {
+    checkForUpdatesCalls += 1;
     listeners.get("checking-for-update")?.();
     return Promise.resolve();
   },
@@ -83,6 +85,8 @@ describe("UpdateManager", () => {
   beforeEach(() => {
     mockAppVersion = "0.1.0";
     trackedEvents.length = 0;
+    checkForUpdatesCalls = 0;
+    delete process.env.COLLAB_DISABLE_UPDATER;
     updateManager.init();
   });
 
@@ -242,6 +246,17 @@ describe("UpdateManager", () => {
 
     await updateManager.checkForUpdates();
     expect(getState().status).toBe("checking");
+  });
+
+  test("skips updater when personal builds disable updates", async () => {
+    resetManager();
+    process.env.COLLAB_DISABLE_UPDATER = "1";
+    updateManager.init();
+
+    await updateManager.checkForUpdates();
+
+    expect(getState().status).toBe("idle");
+    expect(checkForUpdatesCalls).toBe(0);
   });
 
   test("ignores update when offered version is lower than pre-release current", async () => {
